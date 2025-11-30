@@ -24,7 +24,11 @@ def get_file_links(url, extension):
 
     return list(set(links)) # Deduplicate
 
-def download_and_zip(links, output_filename):
+def download_and_zip(links, output_filename, limit=None):
+    if limit:
+        links = links[:limit]
+        print(f"Limit applied. Downloading first {limit} files.")
+
     print(f"Preparing to download {len(links)} files...")
     with zipfile.ZipFile(output_filename, 'w') as zipf:
         for link in links:
@@ -53,6 +57,7 @@ def main():
     parser.add_argument("url", help="The URL to scrape")
     parser.add_argument("--ext", default=".pdf", help="File extension to look for (default: .pdf)")
     parser.add_argument("--output", default="downloads.zip", help="Output zip filename")
+    parser.add_argument("--limit", type=int, default=None, help="Limit the number of files to download")
 
     args = parser.parse_args()
 
@@ -76,7 +81,7 @@ def main():
         return
 
     if response.lower() == 'y':
-        download_and_zip(links, args.output)
+        download_and_zip(links, args.output, args.limit)
     else:
         print("Aborted.")
 
